@@ -35,7 +35,11 @@ build/specimen.png: $(SRC) $(LIB) tools/proof.py
 	@mkdir -p build
 	$(PYTHON) tools/proof.py $(SRC) $@
 
+# The README's picture. It is committed, so redraw it after changing the font.
+showcase: $(SRC) $(LIB) tools/showcase.py
+	$(PYTHON) tools/showcase.py $(SRC) docs/showcase.png
+
 clean:
 	rm -rf build
 
-.PHONY: all check specimen clean
+.PHONY: all check specimen showcase clean

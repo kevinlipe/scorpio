@@ -1,5 +1,7 @@
 # Scorpio
 
+![Scorpio font showcase](docs/showcase.png)
+
 A proportional bitmap font for user interfaces, inspired by the look of
 DECwindows on VAX/VMS around 1990. Scorpio was the development codename of an
 LSI VAX chip set.
@@ -29,7 +31,8 @@ the Plan 9 font, and the default character (0x7F) in the FON.
 
 You need Python 3 and fontTools. `make check` also needs freetype-py, and
 compares every built font with the source pixel for pixel. `make specimen`
-draws `build/specimen.png`. The Makefile runs under BSD make and GNU make.
+draws `build/specimen.png`, and `make showcase` redraws the picture at the
+top of this file, `docs/showcase.png`, which is committed. The Makefile runs under BSD make and GNU make.
 
 ## Editing
 
