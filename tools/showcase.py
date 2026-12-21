@@ -1,6 +1,6 @@
 """Draw the README's showcase image, every word of it in Scorpio.
 
-Usage: python3 tools/showcase.py SRC OUT.png
+Usage: python3 tools/showcase.py SRC12 SRC16 OUT.png
 
 The layout is 880 pixels wide, about the width GitHub gives a README, and
 is saved at twice that: a high-density screen shows it pixel for pixel, and
@@ -32,17 +32,20 @@ class Canvas:
         self.px = self.im.load()
         self.d = ImageDraw.Draw(self.im)
 
-    def glyph(self, ch):
-        return self.f.glyphs.get(ord(ch), self.box)
+    def glyph(self, ch, f=None):
+        f = f or self.f
+        return f.glyphs.get(ord(ch)) or scorpio.notdef(f)
 
-    def measure(self, s, scale=1):
-        return sum(self.glyph(c).adv for c in s) * scale
+    def measure(self, s, scale=1, f=None):
+        return sum(self.glyph(c, f).adv for c in s) * scale
 
-    def text(self, x, y, s, scale=1, col=INK):
-        """Draw s with the top of its cell at y; return the pen's x."""
+    def text(self, x, y, s, scale=1, col=INK, f=None):
+        """Draw s in font f (the canvas's own if None) with the top of its
+        cell at y; return the pen's x."""
+        f = f or self.f
         for ch in s:
-            g = self.glyph(ch)
-            for yy in range(self.f.height):
+            g = self.glyph(ch, f)
+            for yy in range(f.height):
                 for xx in range(g.width):
                     if g.ink(xx, yy):
                         self.d.rectangle([x + xx * scale, y + yy * scale,
@@ -115,30 +118,38 @@ def wrap(c, chars, width, scale):
     return lines + [cur]
 
 
-def main(src, out):
-    f = scorpio.load(src)
+def main(src12, src16, out):
+    f = scorpio.load(src12)
+    big = scorpio.load(src16)
     H = f.height
-    c = Canvas(f, 2000)
+    c = Canvas(f, 2400)
     y = MARGIN
 
-    # The name, and what it is, on the right.
-    c.text(MARGIN, y, 'Scorpio', 5)
-    for i, s in enumerate(['A bitmap font for', 'user interfaces']):
-        c.text(W - MARGIN - c.measure(s), y + 30 + i * H, s, 1, GREY)
-    y += H * 5 + 6
+    # The name, in the larger size, and what it is, on the right.
+    c.text(MARGIN, y, 'Scorpio', 4, f=big)
+    for i, s in enumerate(['A bitmap font for user interfaces,',
+                           'in 12 and 16 pixels']):
+        c.text(W - MARGIN - c.measure(s), y + 34 + i * H, s, 1, GREY)
+    y += big.height * 4 + 6
     c.rule(y)
     y += 20
 
-    # Sizes: whole-number scales of the one strike.
-    c.text(MARGIN, y, 'SCALE', 1, GREY)
+    # The two sizes, at whole-number scales.
+    c.text(MARGIN, y, 'SIZE', 1, GREY)
     c.text(COL, y, 'TEXT', 1, GREY)
     y += H + 8
-    sample = 'Sphinx of black quartz, judge my vow.'
-    for scale, s in ((1, sample), (2, sample), (3, 'Judge my vow, sphinx.'),
-                     (4, 'Quartz sphinx.')):
-        row = H * scale
-        c.label(y, '%d\u00d7' % scale, row)
-        c.text(COL, y, s, scale)
+    room = W - MARGIN - COL
+    samples = ['Sphinx of black quartz, judge my vow.',
+               'Judge my vow, sphinx of quartz.', 'Judge my vow, sphinx.',
+               'Quartz sphinx.']
+    for font, scale in ((f, 1), (big, 1), (f, 2), (big, 2), (big, 3)):
+        s = next(t for t in samples if c.measure(t, scale, font) <= room)
+        row = font.height * scale
+        name = '%d px' % font.pixelsize
+        if scale > 1:
+            name += '  %d\u00d7' % scale
+        c.label(y, name, row)
+        c.text(COL, y, s, scale, f=font)
         y += row + 8
     y += 8
     c.rule(y)
@@ -157,11 +168,11 @@ def main(src, out):
     c.rule(y)
     y += 20
 
-    # Symbols, large.
+    # Symbols, large, in the larger size.
     sym = '\u20ac \u00a7 \u00b6 \u2020 \u2021 \u2022 \u2026 \u2030 \u2122 \u00a9 \u00ae \u00ab \u00bb \u201c \u201d'
-    c.label(y, 'SYMBOLS', H * 3)
-    c.text(COL, y, sym, 3)
-    y += H * 3 + 14
+    c.label(y, 'SYMBOLS', big.height * 2)
+    c.text(COL, y, sym, 2, f=big)
+    y += big.height * 2 + 14
     c.rule(y)
     y += 20
 
@@ -185,4 +196,4 @@ def main(src, out):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:4])

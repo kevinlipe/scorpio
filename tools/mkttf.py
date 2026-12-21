@@ -1,4 +1,5 @@
-"""Write a TrueType font whose outlines are Scorpio's pixels.
+"""Write a TrueType font whose outlines are one size of Scorpio's pixels,
+named for its size: the family is "Scorpio 12" or "Scorpio 16".
 
 Usage: python3 tools/mkttf.py SRC OUT.ttf
 
@@ -114,12 +115,14 @@ def build(f, out):
     asc, desc = f.ascent * UNIT, f.descent * UNIT
     fb.setupHorizontalHeader(ascent=asc, descent=-desc, lineGap=0)
     version = f.meta.get('version', '1.0')
+    # Each size is its own outline design, so its own family: "Scorpio 12".
+    family = '%s %d' % (f.family, f.pixelsize)
     fb.setupNameTable({
-        'familyName': f.family,
+        'familyName': family,
         'styleName': 'Regular',
-        'uniqueFontIdentifier': '%s-Regular %s' % (f.family, version),
-        'fullName': f.family,
-        'psName': f.family + '-Regular',
+        'uniqueFontIdentifier': '%s-Regular %s' % (family.replace(' ', ''), version),
+        'fullName': family,
+        'psName': family.replace(' ', '') + '-Regular',
         'version': 'Version %s' % version,
         'licenseDescription': f.meta['license'],
         'licenseInfoURL': 'https://creativecommons.org/publicdomain/zero/1.0/',

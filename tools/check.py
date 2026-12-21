@@ -1,6 +1,6 @@
 """Check built fonts against the source, pixel for pixel.
 
-Usage: python3 tools/check.py SRC BUILDDIR
+Usage: python3 tools/check.py SRC FONT.bdf FONT.ttf
 
 Reads the BDF back, and draws every character from the TTF with FreeType
 (freetype-py, monochrome) at the native size and twice it, and compares each
@@ -62,7 +62,7 @@ def bdf_glyphs(path, f):
     return out
 
 
-def main(src, build):
+def main(src, bdf_path, ttf_path):
     f = scorpio.load(src)
     bad = 0
     try:
@@ -71,14 +71,14 @@ def main(src, build):
         freetype = None
         print('freetype-py not installed: TTF not checked')
     for scale in (1, 2) if freetype else ():
-        face = freetype.Face(build + '/Scorpio.ttf')
+        face = freetype.Face(ttf_path)
         face.set_pixel_sizes(0, f.pixelsize * scale)
         for code, g in sorted(f.glyphs.items()):
             got, extra = ttf_cell(face, f, g, scale)
             if got != source_cell(f, g, scale) or extra:
                 bad += 1
                 print('ttf %dx: U+%04X differs' % (scale, code))
-    bdf = bdf_glyphs(build + '/scorpio-12.bdf', f)
+    bdf = bdf_glyphs(bdf_path, f)
     for code, g in sorted(f.glyphs.items()):
         adv, grid = bdf.get(code, (None, None))
         want = source_cell(f, g)
@@ -89,9 +89,9 @@ def main(src, build):
     if set(bdf) != set(f.glyphs):
         bad += 1
         print('bdf: character set differs')
-    print('%d glyphs, %d problems' % (len(f.glyphs), bad))
+    print('%s: %d glyphs, %d problems' % (src, len(f.glyphs), bad))
     sys.exit(1 if bad else 0)
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])

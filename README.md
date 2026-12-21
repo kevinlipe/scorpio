@@ -6,23 +6,29 @@ A proportional bitmap font for user interfaces, inspired by the look of
 DECwindows on VAX/VMS around 1990. Scorpio was the development codename of an
 LSI VAX chip set.
 
-The one size so far is 12 pixels: 17-pixel line, ascent 13, descent 4,
-covering all of ISO 8859-1 and Windows-1252.
+It comes in two sizes, both covering all of ISO 8859-1 and Windows-1252:
+
+| Size | Line | Ascent | Descent | Windows points at 96 dpi |
+|---|---|---|---|---|
+| 12 px | 17 | 13 | 4 | 9 |
+| 16 px | 21 | 16 | 5 | 12 |
 
 ## Formats
 
-`make` builds everything into `build/`:
+`make` builds everything into `build/`, where N is 12 or 16:
 
 | File | For |
 |---|---|
-| `scorpio-12.bdf` | X11 and anything that reads BDF |
-| `plan9/scorpio.12.font` + subfonts | Plan 9, plan9port, and programs that read Plan 9 fonts |
-| `Scorpio.fon` | Windows 3.x-style raster font, Windows-1252 |
-| `Scorpio.ttf` | TrueType with outlines traced from the pixels |
+| `scorpio-N.bdf` | X11 and anything that reads BDF |
+| `plan9/scorpio.N.font` + subfonts | Plan 9, plan9port, and programs that read Plan 9 fonts |
+| `Scorpio.fon` | Windows 3.x-style raster font, Windows-1252, both sizes in one file |
+| `ScorpioN.ttf` | TrueType with outlines traced from the pixels |
 
-The TTF draws exactly as the bitmap at 12 pixels per em and whole multiples
-of it: 9 pt at 96 dpi, 18 pt, 27 pt. At other sizes it scales like any
-outline font and the pixels go soft.
+Each size is its own TrueType family, "Scorpio 12" and "Scorpio 16", since
+each has its own outlines. A TTF draws exactly as its bitmap at its pixel
+size per em and whole multiples of it: Scorpio 12 at 12 px (9 pt at 96 dpi),
+24 px, 36 px; Scorpio 16 at 16 px (12 pt), 32 px, 48 px. At other sizes it
+scales like any outline font and the pixels go soft.
 
 Characters the font lacks are drawn as a box: `.notdef` in the TTF, U+FFFD in
 the Plan 9 font, and the default character (0x7F) in the FON.
@@ -37,19 +43,21 @@ runs under BSD make and GNU make.
 
 ## Editing
 
-The whole font is one text file, `src/scorpio-12.txt`. Each character is a
-`U+XXXX` line and 17 rows of `.` and `#`, with the baseline under the
-thirteenth row. Rows are as wide as the character's advance. `tools/scorpio.py`
-describes the format in full.
+Each size is one text file, `src/scorpio-12.txt` and `src/scorpio-16.txt`.
+Each character is a `U+XXXX` line and a row of `.` and `#` for every pixel of
+the line (17 or 21), with the baseline under the ascent's last row. Rows are
+as wide as the character's advance. `tools/scorpio.py` describes the format
+in full.
 
 ## Provenance
 
 Scorpio's glyphs started as a pixel-for-pixel transcription of the interface
-font DECwindows drew on a VAXstation, re-entered into Scorpio's own source
-format. The source carries none of the original font files, names or
+font DECwindows drew on a VAXstation, in the 12- and 16-pixel sizes it came
+in, re-entered into Scorpio's own source format. The source carries none of the original font files, names or
 metadata. Its own work so far: the Windows-1252 characters the original
-lacked (curly and low quotes, en and em dashes, € ƒ † ‡ • … ‰ ™ ‹ › Š š Ž ž ˆ
-˜), a shorter hyphen, a wider degree sign, and the missing-character box.
+lacked in each size (curly and low quotes, en and em dashes, € ƒ † ‡ • … ‰ ™ ‹ › Š š Ž ž ˆ
+˜, and at 16 px Œ œ Ÿ), a shorter hyphen, a wider degree sign at 12 px, and
+the missing-character box.
 DEC, DECwindows, VAX and VMS are names of Digital Equipment Corporation's
 products, used here only to say where the inspiration came from.
 

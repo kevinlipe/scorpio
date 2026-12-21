@@ -1,10 +1,10 @@
-"""Write a Windows 3 .FON: one FNT 2.0 raster font, Windows-1252 (ANSI),
-inside a 16-bit New Executable.
+"""Write a Windows 3 .FON: an FNT 2.0 raster font for each source, every
+one Windows-1252 (ANSI), inside a 16-bit New Executable.
 
-Usage: python3 tools/mkfon.py SRC OUT.fon
+Usage: python3 tools/mkfon.py SRC... OUT.fon
 
 The NE layout follows what Windows 3.x font libraries hold: an MZ stub, the
-NE header, a resource table with one FONTDIR and one FONT resource, the
+NE header, a resource table with one FONTDIR and a FONT resource per size, the
 resident and non-resident name tables (the latter carrying the FONTRES
 description), then the resources themselves.
 """
@@ -98,12 +98,17 @@ def align(b, shift=ALIGN):
     return b + bytes(-len(b) % n)
 
 
-def fon(f):
-    font = fnt(f)
-    name = f.family.upper()
-    desc = 'FONTRES 100,%d,%d : %s %d' % (DPI, DPI, f.family,
-                                          round(f.pixelsize * 72 / DPI))
-    fontdir = w(1) + w(1) + font[:113] + b'\0' + f.family.encode('latin-1') + b'\0'
+def fon(fs):
+    """A font library holding one raster font per source, smallest first."""
+    fs = sorted(fs, key=lambda f: f.pixelsize)
+    fonts = [fnt(f) for f in fs]
+    family = fs[0].family
+    name = family.upper()
+    desc = 'FONTRES 100,%d,%d : %s %s' % (DPI, DPI, family, ', '.join(
+        str(round(f.pixelsize * 72 / DPI)) for f in fs))
+    fontdir = w(len(fonts)) + b''.join(
+        w(i + 1) + font[:113] + b'\0' + family.encode('latin-1') + b'\0'
+        for i, font in enumerate(fonts))
 
     stub_code = bytes([0x0e, 0x1f, 0xba, 0x0e, 0x00, 0xb4, 0x09, 0xcd, 0x21,
                        0xb8, 0x01, 0x4c, 0xcd, 0x21])
@@ -112,8 +117,6 @@ def fon(f):
     ne_off += -ne_off % 16
 
     # Tables after the 64-byte NE header, offsets relative to it.
-    restab = w(ALIGN)
-    restab_entries = []           # filled once resource offsets are known
     resident = pascal(name) + w(0) + b'\0'
     modref = b''
     imported = b'\0'
@@ -125,9 +128,12 @@ def fon(f):
         rt += w(0x8007, 1) + b'\0' * 4
         rt += w(dir_off >> ALIGN, len(align(fontdir)) >> ALIGN, 0x0c50,
                 0, 0, 0)          # id patched below: points at "FONTDIR"
-        rt += w(0x8008, 1) + b'\0' * 4
-        rt += w(font_off >> ALIGN, len(align(font)) >> ALIGN, 0x1c30,
-                0x8001, 0, 0)
+        rt += w(0x8008, len(fonts)) + b'\0' * 4
+        off = font_off
+        for i, font in enumerate(fonts):
+            rt += w(off >> ALIGN, len(align(font)) >> ALIGN, 0x1c30,
+                    0x8001 + i, 0, 0)
+            off += len(align(font))
         rt += w(0)
         name_off = len(rt)
         rt += pascal('FONTDIR') + b'\0'
@@ -159,7 +165,7 @@ def fon(f):
         2, 0, 0, 0, 0, 0x300)       # Windows; Windows 3.0 expected
     assert len(ne) == 0x40, len(ne)
 
-    file_len = font_off + len(align(font))
+    file_len = font_off + sum(len(align(font)) for font in fonts)
     mz = struct.pack('<2sHHHHHHHHHHHHH', b'MZ', file_len % 512,
                      (file_len + 511) // 512, 0, 4, 0x10, 0xffff, 0, 0xb8,
                      0, 0, 0, 0x40, 0)
@@ -168,12 +174,12 @@ def fon(f):
     head += bytes(ne_off - len(head))
     body = head + ne + rt + resident + modref + imported + entry + nonres
     body += bytes(dir_off - len(body))
-    body += align(fontdir) + align(font)
+    body += align(fontdir) + b''.join(align(font) for font in fonts)
     assert len(body) == file_len
     return body
 
 
 if __name__ == '__main__':
-    data = fon(scorpio.load(sys.argv[1]))
-    with open(sys.argv[2], 'wb') as o:
+    data = fon([scorpio.load(p) for p in sys.argv[1:-1]])
+    with open(sys.argv[-1], 'wb') as o:
         o.write(data)
