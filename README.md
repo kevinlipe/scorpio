@@ -32,7 +32,8 @@ the Plan 9 font, and the default character (0x7F) in the FON.
 You need Python 3 and fontTools. `make check` also needs freetype-py, and
 compares every built font with the source pixel for pixel. `make specimen`
 draws `build/specimen.png`, and `make showcase` redraws the picture at the
-top of this file, `docs/showcase.png`, which is committed. The Makefile runs under BSD make and GNU make.
+top of this file, `docs/showcase.png`, which is committed. The Makefile
+runs under BSD make and GNU make.
 
 ## Editing
 
@@ -54,5 +55,5 @@ products, used here only to say where the inspiration came from.
 
 ## License
 
-The font is under the SIL Open Font License 1.1 (`OFL.txt`). The tools are
-under the MIT License (`LICENSE`).
+Public domain. The font and the tools are dedicated to the public domain
+under CC0 1.0 Universal: see `LICENSE`. No rights reserved.

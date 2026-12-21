@@ -121,10 +121,8 @@ def build(f, out):
         'fullName': f.family,
         'psName': f.family + '-Regular',
         'version': 'Version %s' % version,
-        'copyright': f.meta['copyright'],
-        'licenseDescription': 'This Font Software is licensed under the SIL '
-            'Open Font License, Version 1.1.',
-        'licenseInfoURL': 'https://openfontlicense.org',
+        'licenseDescription': f.meta['license'],
+        'licenseInfoURL': 'https://creativecommons.org/publicdomain/zero/1.0/',
     })
     fb.setupOS2(version=4, sTypoAscender=asc, sTypoDescender=-desc, sTypoLineGap=0,
                 usWinAscent=asc, usWinDescent=desc,

@@ -74,10 +74,11 @@ def fnt(f):
     advs = [g.adv for g in glyphs]
     widthbytes = sum((a + 7) // 8 for a in advs) + 2
     widthbytes += widthbytes & 1
-    copyright = f.meta['copyright'].encode('latin-1')[:60].ljust(60, b'\0')
+    # The 60-byte field Windows calls the copyright holds the licence.
+    notice = f.meta['license'].encode('latin-1')[:60].ljust(60, b'\0')
     hdr = struct.pack(
         '<HI60sHHHHHHHBBBHBHHBHHBBBBHIIIIB',
-        0x200, size, copyright, 0, points, DPI, DPI,
+        0x200, size, notice, 0, points, DPI, DPI,
         f.ascent, H - f.pixelsize, 0,       # ascent, internal, external leading
         0, 0, 0, 400, 0,                    # italic, underline, strikeout, weight, ANSI
         0, H, 0x21,                         # pixwidth (variable), pixheight, VARIABLE|FF_SWISS

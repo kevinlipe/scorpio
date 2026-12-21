@@ -21,7 +21,7 @@ def bdf(f):
         ('AVERAGE_WIDTH', avg), ('CHARSET_REGISTRY', '"ISO10646"'),
         ('CHARSET_ENCODING', '"1"'), ('FONT_ASCENT', f.ascent),
         ('FONT_DESCENT', f.descent), ('DEFAULT_CHAR', 0x3f),
-        ('COPYRIGHT', '"%s"' % f.meta['copyright']),
+        ('NOTICE', '"%s"' % f.meta['license']),
     ]
     out = ['STARTFONT 2.1', 'FONT ' + xlfd,
            'SIZE %d 75 75' % f.pixelsize,

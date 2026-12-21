@@ -1,6 +1,6 @@
 family Scorpio
 version 0.1
-copyright Copyright (c) 2026 Kevin Lipe. Licensed under the SIL Open Font License 1.1.
+license Public domain: CC0 1.0 Universal.
 pixelsize 12
 ascent 13
 descent 4
