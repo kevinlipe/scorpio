@@ -8,7 +8,7 @@ S16 = src/scorpio-16.txt
 
 all: build/scorpio-12.bdf build/scorpio-16.bdf \
 	build/plan9/scorpio.12.font build/plan9/scorpio.16.font \
-	build/Scorpio.fon build/Scorpio12.ttf build/Scorpio16.ttf
+	build/Scorpio.fon build/Scorpio.ttf build/Scorpio16.ttf
 
 build/scorpio-12.bdf: $(S12) $(LIB) tools/mkbdf.py
 	@mkdir -p build
@@ -31,7 +31,7 @@ build/Scorpio.fon: $(S12) $(S16) $(LIB) tools/mkfon.py
 	@mkdir -p build
 	$(PYTHON) tools/mkfon.py $(S12) $(S16) $@
 
-build/Scorpio12.ttf: $(S12) $(LIB) tools/mkttf.py
+build/Scorpio.ttf: $(S12) $(LIB) tools/mkttf.py
 	@mkdir -p build
 	$(PYTHON) tools/mkttf.py $(S12) $@
 
@@ -42,7 +42,7 @@ build/Scorpio16.ttf: $(S16) $(LIB) tools/mkttf.py
 # Compares every built font with the source, pixel for pixel. The TTF part
 # needs freetype-py.
 check: all
-	$(PYTHON) tools/check.py $(S12) build/scorpio-12.bdf build/Scorpio12.ttf
+	$(PYTHON) tools/check.py $(S12) build/scorpio-12.bdf build/Scorpio.ttf
 	$(PYTHON) tools/check.py $(S16) build/scorpio-16.bdf build/Scorpio16.ttf
 
 specimen: build/specimen.png

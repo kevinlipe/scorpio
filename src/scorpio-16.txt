@@ -2,6 +2,7 @@ family Scorpio
 version 0.1
 license Public domain: CC0 1.0 Universal.
 pixelsize 16
+ttffamily Scorpio 16
 ascent 16
 descent 5
 

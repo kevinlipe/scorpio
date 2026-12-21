@@ -1,7 +1,8 @@
 """Read Scorpio's source format.
 
 A source file opens with "key value" lines (family, pixelsize, ascent,
-descent), then one block per character:
+descent, version, license, and optionally ttffamily, the TrueType family
+name when it is not the family), then one block per character:
 
     U+0041 LATIN CAPITAL LETTER A
     ....##....

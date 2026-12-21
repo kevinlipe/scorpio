@@ -22,12 +22,13 @@ It comes in two sizes, both covering all of ISO 8859-1 and Windows-1252:
 | `scorpio-N.bdf` | X11 and anything that reads BDF |
 | `plan9/scorpio.N.font` + subfonts | Plan 9, plan9port, and programs that read Plan 9 fonts |
 | `Scorpio.fon` | Windows 3.x-style raster font, Windows-1252, both sizes in one file |
-| `ScorpioN.ttf` | TrueType with outlines traced from the pixels |
+| `Scorpio.ttf`, `Scorpio16.ttf` | TrueType with outlines traced from the pixels |
 
-Each size is its own TrueType family, "Scorpio 12" and "Scorpio 16", since
-each has its own outlines. A TTF draws exactly as its bitmap at its pixel
-size per em and whole multiples of it: Scorpio 12 at 12 px (9 pt at 96 dpi),
-24 px, 36 px; Scorpio 16 at 16 px (12 pt), 32 px, 48 px. At other sizes it
+Each size is its own TrueType family, since each has its own outlines: the
+12-pixel size is "Scorpio" and the 16-pixel size "Scorpio 16". A TTF draws
+exactly as its bitmap at its pixel size per em and whole multiples of it:
+Scorpio at 12 px (9 pt at 96 dpi), 24 px, 36 px; Scorpio 16 at 16 px
+(12 pt), 32 px, 48 px. At other sizes it
 scales like any outline font and the pixels go soft.
 
 Characters the font lacks are drawn as a box: `.notdef` in the TTF, U+FFFD in
