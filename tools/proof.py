@@ -20,7 +20,9 @@ LINES = [
     'abcdefghijklmnopqrstuvwxyz{|}~',
     ''.join(chr(c) for c in range(0xa0, 0xc0)),
     ''.join(chr(c) for c in range(0xc0, 0xe0)),
-    ''.join(chr(c) for c in range(0xe0, 0x100)) + '\u0152\u0153\u0178',
+    ''.join(chr(c) for c in range(0xe0, 0x100)),
+    ''.join(bytes([b]).decode('cp1252') for b in range(0x80, 0xa0)
+            if b not in (0x81, 0x8d, 0x8f, 0x90, 0x9d)),
 ]
 
 

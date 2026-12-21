@@ -5,7 +5,7 @@ DECwindows on VAX/VMS around 1990. Scorpio was the development codename of an
 LSI VAX chip set.
 
 The one size so far is 12 pixels: 17-pixel line, ascent 13, descent 4,
-covering ISO 8859-1 plus Œ, œ and Ÿ.
+covering all of ISO 8859-1 and Windows-1252.
 
 ## Formats
 
@@ -43,9 +43,11 @@ describes the format in full.
 Scorpio's glyphs started as a pixel-for-pixel transcription of the interface
 font DECwindows drew on a VAXstation, re-entered into Scorpio's own source
 format. The source carries none of the original font files, names or
-metadata. Its metrics, missing-character glyph and later additions are
-Scorpio's own. DEC, DECwindows, VAX and VMS are names of Digital Equipment
-Corporation's products, used here only to say where the inspiration came from.
+metadata. Its own work so far: the Windows-1252 characters the original
+lacked (curly and low quotes, en and em dashes, € ƒ † ‡ • … ‰ ™ ‹ › Š š Ž ž ˆ
+˜), a shorter hyphen, a wider degree sign, and the missing-character box.
+DEC, DECwindows, VAX and VMS are names of Digital Equipment Corporation's
+products, used here only to say where the inspiration came from.
 
 ## License
 
